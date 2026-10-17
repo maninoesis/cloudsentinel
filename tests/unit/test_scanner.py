@@ -25,6 +25,18 @@ def test_scan_runs_both_rules_for_each_bucket(monkeypatch):
     public_access.title = "S3 public access"
     public_access.evaluate.return_value = []
 
+    policy = Mock()
+    policy.rule_id = "S3-POLICY-001"
+    policy.title = "S3 bucket policy public access"
+    policy.evaluate.return_value = []
+
+    acl = Mock()
+    acl.rule_id = "S3-ACL-001"
+    acl.title = "S3 bucket ACL grants public access"
+    acl.evaluate.return_value = []
+
+
+
     monkeypatch.setattr(
         "cloudsentinel.scanner.S3EncryptionRule",
         lambda: encryption,
@@ -34,6 +46,17 @@ def test_scan_runs_both_rules_for_each_bucket(monkeypatch):
         lambda: public_access,
     )
 
+    monkeypatch.setattr(
+        "cloudsentinel.scanner.S3PolicyPublicAccessRule",
+        lambda: policy,
+    )
+
+    monkeypatch.setattr(
+        "cloudsentinel.scanner.S3AclPublicAccessRule",
+        lambda: acl,
+    )
+
+
     findings = scan_s3_buckets(
         session,
         [{"bucket_name": "test-bucket"}],
@@ -42,7 +65,8 @@ def test_scan_runs_both_rules_for_each_bucket(monkeypatch):
     assert findings == []
     encryption.evaluate.assert_called_once()
     public_access.evaluate.assert_called_once()
-
+    policy.evaluate.assert_called_once()
+    acl.evaluate.assert_called_once()
 
 def test_us_east_1_bucket_region_is_supported(monkeypatch):
     session = Mock()
@@ -60,6 +84,16 @@ def test_us_east_1_bucket_region_is_supported(monkeypatch):
     public_access.title = "S3 public access"
     public_access.evaluate.return_value = []
 
+    policy_rule = Mock()
+    policy_rule.rule_id = "S3-POLICY-001"
+    policy_rule.title = "S3 bucket policy public access"
+    policy_rule.evaluate.return_value = []
+
+    acl_rule = Mock()
+    acl_rule.rule_id = "S3-ACL-001"
+    acl_rule.title = "S3 bucket ACL grants public access"
+    acl_rule.evaluate.return_value = []
+
     monkeypatch.setattr(
         "cloudsentinel.scanner.S3EncryptionRule",
         lambda: encryption,
@@ -67,6 +101,16 @@ def test_us_east_1_bucket_region_is_supported(monkeypatch):
     monkeypatch.setattr(
         "cloudsentinel.scanner.S3PublicAccessRule",
         lambda: public_access,
+    )
+
+    monkeypatch.setattr(
+        "cloudsentinel.scanner.S3PolicyPublicAccessRule",
+        lambda: policy_rule,
+    )
+
+    monkeypatch.setattr(
+        "cloudsentinel.scanner.S3AclPublicAccessRule",
+        lambda: acl_rule,
     )
 
     scan_s3_buckets(session, [{"bucket_name": "test-bucket"}])
@@ -91,8 +135,7 @@ def test_region_lookup_access_denied_returns_unknown(monkeypatch):
         session,
         [{"bucket_name": "restricted-bucket"}],
     )
-
-    assert len(findings) == 2
+    assert len(findings) == 4
     assert all(
         finding.status == FindingStatus.UNKNOWN for finding in findings
     )
@@ -100,3 +143,4 @@ def test_region_lookup_access_denied_returns_unknown(monkeypatch):
         "AccessDenied" in " ".join(finding.evidence)
         for finding in findings
     )
+    

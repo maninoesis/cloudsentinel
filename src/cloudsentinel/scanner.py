@@ -15,7 +15,11 @@ from cloudsentinel.models import (
 )
 from cloudsentinel.providers.aws.collectors.s3 import collect_buckets
 from cloudsentinel.rules.base import SecurityRule
+from cloudsentinel.rules.s3.acl_public_access import S3AclPublicAccessRule
 from cloudsentinel.rules.s3.encryption import S3EncryptionRule
+from cloudsentinel.rules.s3.policy_public_access import (
+    S3PolicyPublicAccessRule,
+)
 from cloudsentinel.rules.s3.public_access import S3PublicAccessRule
 
 
@@ -74,7 +78,10 @@ def scan_s3_buckets(
     rules: tuple[SecurityRule, ...] = (
         S3EncryptionRule(),
         S3PublicAccessRule(),
+        S3PolicyPublicAccessRule(),
+        S3AclPublicAccessRule(),
     )
+
     findings: list[SecurityFinding] = []
 
     for bucket in buckets:
