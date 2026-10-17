@@ -1,0 +1,29 @@
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cloudsentinel"
+version = "0.1.0"
+description = "Read-only AWS cloud security assessment CLI"
+requires-python = ">=3.11"
+dependencies = [
+    "boto3",
+    "pydantic",
+    "PyYAML",
+    "rich",
+    "typer",
+]
+
+[project.scripts]
+cloudsentinel = "cloudsentinel.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cloudsentinel"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
