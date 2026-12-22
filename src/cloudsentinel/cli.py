@@ -35,7 +35,7 @@ app.add_typer(
 console = Console()
 
 AUTHOR = "Manish Kumar"
-GITHUB_PROFILE = "https://github.com/nexqor"
+GITHUB_PROFILE = "https://github.com/maninoesis"
 
 
 @app.callback()
